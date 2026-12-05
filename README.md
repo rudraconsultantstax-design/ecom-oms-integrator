@@ -114,10 +114,9 @@ cannot be added through the dashboard UI.
 
 ### Database
 
-Sessions live in Prisma/SQLite (`npm run setup` runs `prisma migrate deploy`).
-Business data lives in the shared Supabase Postgres — apply the SQL in
-`supabase/migrations/` (e.g. via the Supabase CLI or dashboard), including
-`stock_levels` for inventory sync.
+Shopify sessions use Prisma with PostgreSQL. The application uses the shared Supabase database for business data, including inventory in `public.stock_levels`.
+
+Maintainers submit production schema changes through the team's private migration repository. Its GitHub workflow replays the migration history on a clean database. Supabase follows its `main` branch for production. The two SQL files in this application repository document the original OMS shop-domain and inventory changes.
 
 ### Hostinger / DNS
 
@@ -132,21 +131,7 @@ any URL change so Shopify has the current callback URLs. (Sibling apps use
 
 ### Application Storage
 
-This template uses [Prisma](https://www.prisma.io/) to store session data, by default using an [SQLite](https://www.sqlite.org/index.html) database.
-The database is defined as a Prisma schema in `prisma/schema.prisma`.
-
-This use of SQLite works in production if your app runs as a single instance.
-The database that works best for you depends on the data your app needs and how it is queried.
-Here’s a short list of databases providers that provide a free tier to get started:
-
-| Database   | Type             | Hosters                                                                                                                                                                                                                                    |
-| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| MySQL      | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mysql), [Planet Scale](https://planetscale.com/), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/mysql) |
-| PostgreSQL | SQL              | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-postgresql), [Amazon Aurora](https://aws.amazon.com/rds/aurora/), [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres)                                   |
-| Redis      | Key-value        | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-redis), [Amazon MemoryDB](https://aws.amazon.com/memorydb/)                                                                                                        |
-| MongoDB    | NoSQL / Document | [Digital Ocean](https://www.digitalocean.com/products/managed-databases-mongodb), [MongoDB Atlas](https://www.mongodb.com/atlas/database)                                                                                                  |
-
-To use one of these, you can use a different [datasource provider](https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#datasource) in your `schema.prisma` file, or a different [SessionStorage adapter package](https://github.com/Shopify/shopify-api-js/blob/main/packages/shopify-api/docs/guides/session-storage.md).
+`prisma/schema.prisma` defines the PostgreSQL session model. Configure `DATABASE_URL` for application connections and `DIRECT_URL` for direct database operations in the server environment. The Vercel build generates the Prisma client and builds the app.
 
 ### Build
 
@@ -183,15 +168,9 @@ When you reach the step for [setting up environment variables](https://shopify.d
 
 ## Gotchas / Troubleshooting
 
-### Database tables don't exist
+### Missing session table
 
-If you get an error like:
-
-```
-The table `main.Session` does not exist in the current database.
-```
-
-Create the database for Prisma. Run the `setup` script in `package.json` using `npm`, `yarn` or `pnpm`.
+If Prisma reports a missing `Session` table, confirm that `DATABASE_URL` points to the intended database. For the shared production database, check the private migration repository and its Supabase deployment before making any schema changes.
 
 ### Navigating/redirecting breaks an embedded app
 
